@@ -1,0 +1,5 @@
+engineStrict: true
+
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false

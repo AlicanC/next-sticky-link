@@ -1,0 +1,26 @@
+name: Test
+
+on:
+  pull_request:
+  # Pushes to main run this through release.yml, ahead of publishing.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jest:
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: Jest
+        run: pnpm test
