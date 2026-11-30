@@ -1,0 +1,83 @@
+name: Release
+
+# On every push to main: open or update the "Version Packages" pull request while there are changesets, and once
+# that pull request is merged, publish to npm and create the GitHub release. See "Releasing" in the README.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  select-mode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HUSKY: "0"
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - id: mode
+        uses: changesets/action/select-mode@v2
+
+  version:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: changesets/action/version@v2
+        with:
+          script: pnpm run release:version
+        env:
+          # @changesets/changelog-github reads it to link each entry to its pull request.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    needs: [select-mode, checks, test]
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tags and the GitHub release
+      id-token: write # npm trusted publishing
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      # Only for a first publish, before trusted publishing can be set up on npmjs.com. Without the secret, npm
+      # authenticates with the workflow's OIDC token.
+      - name: npm token (first publish only)
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
+          fi
+      - uses: changesets/action/publish@v2
+        with:
+          script: pnpm run release:publish

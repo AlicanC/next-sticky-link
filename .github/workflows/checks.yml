@@ -2,8 +2,7 @@ name: Checks
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  # Pushes to main run this through release.yml, ahead of publishing.
   workflow_call:
 
 permissions:

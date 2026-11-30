@@ -1,8 +1,11 @@
 {
   "name": "next-sticky-link",
   "version": "0.0.0",
-  "private": true,
   "description": "A next/link that keeps chosen query parameters (?lang, ?account) from the current page.",
+  "homepage": "https://github.com/AlicanC/next-sticky-link#readme",
+  "bugs": {
+    "url": "https://github.com/AlicanC/next-sticky-link/issues"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -11,7 +14,8 @@
   "files": [
     "dist",
     "src",
-    "!src/**/*.test.*"
+    "!src/**/*.test.*",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "sideEffects": false,
@@ -22,6 +26,9 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "prepare": "husky",
     "build": "tsrs -p tsconfig.build.json",
@@ -30,9 +37,15 @@
     "lint": "oxlint --type-aware --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "prepublishOnly": "pnpm run build",
+    "changeset": "changeset",
+    "release:version": "changeset version && oxfmt CHANGELOG.md",
+    "release:publish": "changeset publish"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0",
     "@jest/globals": "^30.5.2",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",

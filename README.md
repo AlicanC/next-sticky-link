@@ -75,4 +75,28 @@ pnpm run build  # dist/: ES modules and .d.ts
 ```
 
 CI runs the checks (`.github/workflows/checks.yml`) and Jest (`.github/workflows/test.yml`) in parallel on every pull
-request and every push to `main`.
+request, and again on every push to `main` as part of the release workflow.
+
+## Releasing
+
+Versions, `CHANGELOG.md`, npm and GitHub releases are handled by [Changesets](https://github.com/changesets/changesets)
+and `.github/workflows/release.yml`.
+
+1. In a pull request with a change users will notice, run `pnpm changeset`: pick `patch`, `minor` or `major` and write
+   the changelog line. Commit the file it adds under `.changeset/`.
+2. Once it is merged, the release workflow opens (or updates) a **Version Packages** pull request that bumps
+   `version`, writes `CHANGELOG.md` and deletes the changesets.
+3. Merging that pull request publishes to npm, tags `v<version>` and creates the GitHub release with the changelog
+   entry. It publishes only after the checks and Jest pass on `main`.
+
+Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository keeps no npm
+token. The very first publish needs one, because trusted publishing is set up on a package that already exists:
+
+1. Add an npm access token that can publish as the `NPM_TOKEN` repository secret, and merge the first Version Packages
+   pull request.
+2. On npmjs.com, under the package's settings, add a trusted publisher: GitHub Actions, this repository, workflow
+   `release.yml`.
+3. Delete the `NPM_TOKEN` secret (and the token on npm).
+
+The repository needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**, so
+the workflow can open the Version Packages pull request.
