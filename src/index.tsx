@@ -1,7 +1,7 @@
-import NextLink from "next/link";
-import { useSearchParams } from "next/navigation";
+import nextLinkModule from "next/link.js";
+import { useSearchParams } from "next/navigation.js";
 import { Suspense, type AnchorHTMLAttributes, type ComponentType, type Ref } from "react";
-import { addStickyParams, type Href } from "./href";
+import { addStickyParams, type Href } from "./href.js";
 
 export {
   addStickyParams,
@@ -10,7 +10,24 @@ export {
   type Query,
   type SearchParamsLike,
   type UrlObject,
-} from "./href";
+} from "./href.js";
+
+/**
+ * `next/link`'s `Link`, the type `createStickyLink` returns. Spelled `"next/link"`, without `.js`, because that is the
+ * name `typedRoutes` declares its typed `Link` under. Resolved as `require` would: `next/link` is CommonJS, and that way
+ * it resolves without an extension and its `default` is `Link` under every `moduleResolution`.
+ */
+type NextLink = typeof import("next/link", { with: { "resolution-mode": "require" } }).default;
+
+/**
+ * `next/link` is CommonJS. A bundler's default import is `Link` itself, but Node's ES module loader (and Jest's) hands
+ * over the whole `module.exports`, with `Link` as its `default`.
+ */
+const linkExport: unknown = nextLinkModule;
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the CommonJS default is one of these two shapes
+const NextLink = (
+  isObject(linkExport) && "default" in linkExport ? linkExport.default : linkExport
+) as NextLink;
 
 /**
  * Link's props as this file passes them through, without typed routes' per-app `href` type: the component's outside
@@ -52,7 +69,7 @@ function WithParams({ names, link }: { names: readonly string[]; link: PassThrou
  * `<Suspense>`: the prerendered HTML has the plain `href`, and the parameters are added when the page hydrates. On a
  * dynamic page they are there from the first byte.
  */
-export function createStickyLink(names: readonly string[]): typeof NextLink {
+export function createStickyLink(names: readonly string[]): NextLink {
   const sticky = [...names];
 
   function StickyLink(props: PassThroughProps) {
@@ -65,5 +82,9 @@ export function createStickyLink(names: readonly string[]): typeof NextLink {
   StickyLink.displayName = `StickyLink(${sticky.join(", ")})`;
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the props are Link's, passed through untouched apart from `href`
-  return StickyLink as unknown as typeof NextLink;
+  return StickyLink as unknown as NextLink;
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
 }

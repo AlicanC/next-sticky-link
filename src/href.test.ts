@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { addStickyParams, isInternalHref } from "./href";
+import { describe, expect, it } from "@jest/globals";
+import { addStickyParams, isInternalHref } from "./href.js";
 
 const at = (query: string) => new URLSearchParams(query);
 const names = ["lang", "account"];

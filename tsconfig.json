@@ -1,5 +1,18 @@
 {
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["dom", "dom.iterable", "ES2022"], "jsx": "react-jsx" },
-  "include": ["src"]
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "*.ts"]
 }

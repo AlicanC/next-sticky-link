@@ -62,3 +62,17 @@ Next.js keeps layouts across client-side navigations. A layout that renders from
 `next-server-path`, for example) keeps its first value when a `StickyLink` changes that parameter (`<StickyLink
 href="/?lang=en">` on a `?lang=tr` page). Links that keep the value are fine. For a link that switches it, use a
 plain `<a>` so the whole page loads, or call `router.refresh()` after navigating.
+
+## Development
+
+Node 26.13.1 (`.nvmrc`) and pnpm 12.23.0 (`packageManager`).
+
+```sh
+pnpm install
+pnpm test       # Jest
+pnpm run check  # typecheck (tsrs), lint (oxlint), format check (oxfmt); also the pre-commit hook
+pnpm run build  # dist/: ES modules and .d.ts
+```
+
+CI runs the checks (`.github/workflows/checks.yml`) and Jest (`.github/workflows/test.yml`) in parallel on every pull
+request and every push to `main`.

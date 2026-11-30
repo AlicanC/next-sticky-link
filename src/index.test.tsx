@@ -1,8 +1,8 @@
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, jest } from "@jest/globals";
 
 let current: URLSearchParams | "prerendering" = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+jest.unstable_mockModule("next/navigation.js", () => ({
   useSearchParams: () => {
     // What Next does while prerendering a static page: suspend to the nearest <Suspense>.
     if (current === "prerendering") throw new Promise(() => {});
@@ -10,7 +10,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { createStickyLink } = await import("./index");
+// Imported after the mock is registered, so it gets the mocked next/navigation.
+const { createStickyLink } = await import("./index.js");
 const StickyLink = createStickyLink(["lang", "account"]);
 
 describe("createStickyLink", () => {

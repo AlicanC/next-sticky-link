@@ -1,0 +1,2 @@
+# Typecheck, lint and format check.
+pnpm run check
