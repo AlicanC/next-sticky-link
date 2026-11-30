@@ -1,6 +1,6 @@
 {
   "name": "next-sticky-link",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "A next/link that keeps chosen query parameters (?lang, ?account) from the current page.",
   "homepage": "https://github.com/AlicanC/next-sticky-link#readme",
   "bugs": {
